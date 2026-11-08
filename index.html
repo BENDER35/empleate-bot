@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmpleoBot — Automatizador de candidaturas SEPE Empleate</title>
+  <meta name="description" content="Panel de control para automatizar candidaturas en el portal Empleate del SEPE." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:    #0b0e18;
+      --bg-surface: #111827;
+      --bg-card:    #1a2236;
+      --bg-card2:   #1e2a3a;
+      --border:     rgba(99, 120, 180, 0.15);
+      --blue:       #3b82f6;
+      --blue-light: #60a5fa;
+      --blue-dark:  #2563eb;
+      --green:      #10b981;
+      --green-light:#34d399;
+      --red:        #ef4444;
+      --amber:      #f59e0b;
+      --text-1:     #f1f5f9;
+      --text-2:     #94a3b8;
+      --text-3:     #64748b;
+      --radius:     12px;
+      --radius-sm:  8px;
+      --shadow:     0 4px 24px rgba(0,0,0,.4);
+      --glow-blue:  0 0 20px rgba(59,130,246,.25);
+      --glow-green: 0 0 20px rgba(16,185,129,.25);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-1);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── Sidebar ──────────────────────────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-brand .logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--blue), #8b5cf6);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .sidebar-brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    .sidebar-brand small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-3);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    nav { padding: 20px 12px; flex: 1; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-2);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .2s;
+      margin-bottom: 2px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(59,130,246,.12);
+      color: var(--blue-light);
+    }
+
+    .nav-item.active { color: var(--blue-light); }
+    .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* ── Main ─────────────────────────────────────────────────────────────── */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h2 { font-size: 18px; font-weight: 600; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    /* ── Sections ─────────────────────────────────────────────────────────── */
+    .section {
+      display: none;
+      padding: 28px;
+      flex: 1;
+      animation: fadeIn .3s ease;
+    }
+    .section.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ── Cards ────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-glass {
+      background: rgba(26, 34, 54, 0.7);
+      backdrop-filter: blur(12px);
+    }
+
+    /* ── Status Hero ──────────────────────────────────────────────────────── */
+    .status-hero {
+      background: linear-gradient(135deg, #1a2236 0%, #1e2a3a 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -10%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(59,130,246,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .status-info h3 {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .status-badge.idle   { background: rgba(100,116,139,.2); color: var(--text-2); }
+    .status-badge.running{ background: rgba(16,185,129,.15); color: var(--green-light); box-shadow: var(--glow-green); }
+    .status-badge.done   { background: rgba(59,130,246,.15); color: var(--blue-light); box-shadow: var(--glow-blue); }
+    .status-badge.error  { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+    .status-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.running .status-dot {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(1.3); }
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-2);
+      font-style: italic;
+    }
+
+    .status-controls { display: flex; gap: 10px; }
+
+    /* ── Stats Grid ───────────────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.blue   { background: rgba(59,130,246,.15); }
+    .stat-icon.green  { background: rgba(16,185,129,.15); }
+    .stat-icon.amber  { background: rgba(245,158,11,.15); }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-1);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(59,130,246,.4);
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 18px rgba(59,130,246,.5); }
+
+    .btn-danger {
+      background: rgba(239,68,68,.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,.3);
+    }
+
+    .btn-danger:hover { background: rgba(239,68,68,.25); }
+
+    .btn-ghost {
+      background: rgba(148,163,184,.08);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: rgba(148,163,184,.15); color: var(--text-1); }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+    /* ── Forms ────────────────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); margin-bottom: 7px; }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 14px;
+      color: var(--text-1);
+      font-family: inherit;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+
+    .form-control::placeholder { color: var(--text-3); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-3);
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .toggle-info label { font-size: 14px; color: var(--text-1); font-weight: 500; }
+    .toggle-info small { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+    /* Toggle switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: rgba(100,116,139,.3);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: .3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: .3s;
+    }
+    input:checked + .slider { background: var(--blue); }
+    input:checked + .slider::before { transform: translateX(20px); }
+
+    /* ── Log Console ──────────────────────────────────────────────────────── */
+    .log-console {
+      background: #0a0d14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #4ade80;
+      height: 320px;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+
+    .log-console .log-line { white-space: pre-wrap; word-break: break-all; }
+    .log-console .log-line.error { color: #f87171; }
+    .log-console .log-line.warn  { color: #fbbf24; }
+    .log-console .log-line.info  { color: #4ade80; }
+    .log-console .log-line.debug { color: #64748b; }
+
+    .log-console::-webkit-scrollbar { width: 6px; }
+    .log-console::-webkit-scrollbar-track { background: transparent; }
+    .log-console::-webkit-scrollbar-thumb { background: rgba(148,163,184,.2); border-radius: 3px; }
+
+    /* ── Dashboard grid ──────────────────────────────────────────────────── */
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* ── Table ────────────────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(99,120,180,.07);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover td { background: rgba(59,130,246,.04); color: var(--text-1); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: rgba(16,185,129,.15); color: var(--green-light); }
+    .badge-blue  { background: rgba(59,130,246,.15); color: var(--blue-light); }
+
+    /* ── Section Headers ─────────────────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-header h3 { font-size: 16px; font-weight: 600; }
+
+    /* ── Toast ────────────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all .3s;
+      max-width: 320px;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: var(--green); color: var(--green-light); }
+    #toast.error   { border-color: var(--red); color: #fca5a5; }
+    #toast.info    { border-color: var(--blue); color: var(--blue-light); }
+
+    /* ── Responsive ───────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .sidebar { width: 60px; }
+      .sidebar-brand h1, .sidebar-brand small, .nav-item span { display: none; }
+      .main { margin-left: 60px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .dash-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">🤖</div>
+    <div>
+      <h1>EmpleoBot</h1>
+      <small>Empleate Automático</small>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="showSection('dashboard', this)" id="nav-dashboard">
+      <span class="nav-icon">📊</span>
+      <span>Panel</span>
+    </button>
+    <button class="nav-item" onclick="showSection('config', this)" id="nav-config">
+      <span class="nav-icon">⚙️</span>
+      <span>Configuración</span>
+    </button>
+    <button class="nav-item" onclick="showSection('historial', this)" id="nav-historial">
+      <span class="nav-icon">📋</span>
+      <span>Historial</span>
+    </button>
+    <button class="nav-item" onclick="showSection('log', this)" id="nav-log">
+      <span class="nav-icon">🖥️</span>
+      <span>Consola</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    v1.0.0 · uso personal
+  </div>
+</aside>
+
+<!-- ── MAIN ─────────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <h2 id="page-title">Panel de Control</h2>
+    <div class="topbar-right">
+      <span id="topbar-status" style="font-size:12px; color: var(--text-3);">Comprobando estado...</span>
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN: DASHBOARD ───────────────────────────────────────────────── -->
+  <section class="section active" id="section-dashboard">
+
+    <!-- Status Hero -->
+    <div class="status-hero">
+      <div class="status-info">
+        <h3>Estado del bot</h3>
+        <div class="status-badge idle" id="status-badge">
+          <div class="status-dot"></div>
+          <span id="status-text">Inactivo</span>
+        </div>
+        <p class="status-msg" id="status-msg">—</p>
+      </div>
+      <div class="status-controls">
+        <button class="btn btn-primary" id="btn-start" onclick="startBot()">
+          ▶ Iniciar bot
+        </button>
+        <button class="btn btn-danger" id="btn-stop" onclick="stopBot()" disabled>
+          ⏹ Detener
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📨</div>
+        <div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Candidaturas totales</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div>
+          <div class="stat-value" id="stat-hoy">—</div>
+          <div class="stat-label">Enviadas hoy</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">⚡</div>
+        <div>
+          <div class="stat-value" id="stat-sesion">—</div>
+          <div class="stat-label">Sesión actual</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Últimas candidaturas (mini tabla) -->
+    <div class="card">
+      <div class="section-header">
+        <h3>Últimas candidaturas</h3>
+        <button class="btn btn-ghost btn-sm" onclick="showSection('historial', document.getElementById('nav-historial'))">
+          Ver todo →
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Puesto</th>
+              <th>Empresa</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-recientes">
+            <tr><td colspan="4" style="color:var(--text-3); text-align:center; padding:24px;">Sin candidaturas aún</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── SECCIÓN: CONFIGURACIÓN ───────────────────────────────────────────── -->
+  <section class="section" id="section-config">
+    <div class="section-header">
+      <h3>Configuración</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="resetConfig()">↺ Restaurar de fábrica</button>
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Guardar cambios</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+      <!-- Credenciales -->
+      <div class="card">
+        <p class="form-section-title">Credenciales de Empleate</p>
+        <div class="form-group">
+          <label for="cfg-usuario">Usuario (NIF / email)</label>
+          <input class="form-control" id="cfg-usuario" type="text" placeholder="12345678A" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cfg-pass">Contraseña</label>
+          <input class="form-control" id="cfg-pass" type="password" placeholder="Tu contraseña de Empleate" autocomplete="new-password" />
+          <small style="color:var(--text-3); font-size:11px; margin-top:5px; display:block;">
+            🔒 Se guarda localmente en config.json, nunca se envía a ningún servidor externo.
+          </small>
+        </div>
+      </div>
+
+      <!-- Comportamiento -->
+      <div class="card">
+        <p class="form-section-title">Comportamiento del bot</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-max">Máx. candidaturas por sesión</label>
+            <input class="form-control" id="cfg-max" type="number" min="1" max="100" value="20" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-pages">Máx. páginas de resultados</label>
+            <input class="form-control" id="cfg-pages" type="number" min="1" max="50" value="5" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <label>Modo silencioso (headless)</label>
+            <small>El navegador no se abre visualmente</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfg-headless" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <label>Guardar y reutilizar sesión</label>
+            <small>Evita repetir el login en cada ejecución</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfg-persist" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <label>Modo simulación (dry-run)</label>
+            <small>Rellena los formularios sin enviarlos</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfg-dry" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Filtros de búsqueda -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <p class="form-section-title">Filtros de búsqueda de ofertas</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-kw">Palabras clave</label>
+            <input class="form-control" id="cfg-kw" type="text" placeholder="Ej: administrativo, enfermero, electricista…" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-prov">Provincia</label>
+            <input class="form-control" id="cfg-prov" type="text" placeholder="Ej: Madrid, Barcelona, Valencia…" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-jornada">Tipo de jornada</label>
+            <select class="form-control" id="cfg-jornada">
+              <option value="">Cualquiera</option>
+              <option value="completa">Jornada completa</option>
+              <option value="parcial">Jornada parcial</option>
+              <option value="indiferente">Indiferente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cfg-contrato">Tipo de contrato</label>
+            <select class="form-control" id="cfg-contrato">
+              <option value="">Cualquiera</option>
+              <option value="indefinido">Indefinido</option>
+              <option value="temporal">Temporal</option>
+              <option value="practicas">Prácticas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidatura -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <p class="form-section-title">Datos de la candidatura</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-profile">Perfil / CV</label>
+            <input class="form-control" id="cfg-profile" type="text" placeholder="Nombre exacto del perfil (vacío = primero)" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-cv">Ruta del CV (opcional)</label>
+            <input class="form-control" id="cfg-cv" type="text" placeholder="/home/usuario/Documentos/CV.pdf" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-strategy">Cuestionarios</label>
+            <select class="form-control" id="cfg-strategy">
+              <option value="omitir">Omitir ofertas con preguntas sin responder</option>
+              <option value="primer_opcion">Responder con la primera opción</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cfg-letter">Carta de presentación (opcional)</label>
+          <textarea class="form-control" id="cfg-letter" rows="4" placeholder="Texto que se adjuntará como carta de presentación…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfg-a1">Respuesta 1</label>
+            <input class="form-control" id="cfg-a1" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-a2">Respuesta 2</label>
+            <input class="form-control" id="cfg-a2" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-a3">Respuesta 3</label>
+            <input class="form-control" id="cfg-a3" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="cfg-a4">Respuesta 4</label>
+            <input class="form-control" id="cfg-a4" type="text" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN: HISTORIAL ───────────────────────────────────────────────── -->
+  <section class="section" id="section-historial">
+    <div class="section-header">
+      <h3>Historial de candidaturas</h3>
+      <button class="btn btn-danger btn-sm" onclick="clearHistorial()">🗑 Borrar historial</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Puesto</th>
+              <th>Empresa</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-historial">
+            <tr><td colspan="5" style="color:var(--text-3); text-align:center; padding:32px;">Sin candidaturas registradas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN: CONSOLA ─────────────────────────────────────────────────── -->
+  <section class="section" id="section-log">
+    <div class="section-header">
+      <h3>Consola de log</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="clearLogDisplay()">Limpiar vista</button>
+        <button class="btn btn-ghost btn-sm" onclick="fetchLog()">↻ Actualizar</button>
+      </div>
+    </div>
+    <div class="log-console" id="log-console">
+      <span style="color:var(--text-3);"># El log del bot aparecerá aquí...</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── TOAST ──────────────────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── SCRIPTS ────────────────────────────────────────────────────────────── -->
+<script>
+  // ── Utilidades ──────────────────────────────────────────────────────────────
+
+  const $ = id => document.getElementById(id);
+
+  function toast(msg, type = 'info', duration = 3000) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  function showSection(name, navEl) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    $(`section-${name}`).classList.add('active');
+    navEl.classList.add('active');
+    const titles = { dashboard: 'Panel de Control', config: 'Configuración', historial: 'Historial', log: 'Consola' };
+    $('page-title').textContent = titles[name] || name;
+    if (name === 'historial') fetchHistorial();
+    if (name === 'log') fetchLog();
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function isToday(iso) {
+    if (!iso) return false;
+    const d = new Date(iso), n = new Date();
+    return d.toDateString() === n.toDateString();
+  }
+
+  // ── Estado del bot ──────────────────────────────────────────────────────────
+
+  let _lastStatus = {};
+  let _sesionCount = 0;
+
+  async function fetchStatus() {
+    try {
+      const r = await fetch('/api/status');
+      const data = await r.json();
+      updateStatusUI(data);
+      _lastStatus = data;
+    } catch (e) {
+      $('topbar-status').textContent = '⚠️ Servidor no disponible';
+    }
+  }
+
+  function updateStatusUI(data) {
+    const badge  = $('status-badge');
+    const text   = $('status-text');
+    const msg    = $('status-msg');
+    const btnStart = $('btn-start');
+    const btnStop  = $('btn-stop');
+    const topbar   = $('topbar-status');
+
+    const estado = data.estado || 'idle';
+    badge.className = `status-badge ${estado}`;
+
+    const labels = { idle: 'Inactivo', running: 'Activo', done: 'Completado', error: 'Error' };
+    text.textContent = labels[estado] || estado;
+    msg.textContent  = data.mensaje || '—';
+
+    const running = estado === 'running' && data.activo;
+    btnStart.disabled = running;
+    btnStop.disabled  = !running;
+
+    topbar.textContent = running ? '🟢 Bot en ejecución' : (estado === 'error' ? '🔴 Error' : '⚫ Inactivo');
+
+    // Stats sesión
+    if (data.aplicadas !== undefined) _sesionCount = data.aplicadas;
+    $('stat-sesion').textContent = _sesionCount;
+  }
+
+  // ── Candidaturas ────────────────────────────────────────────────────────────
+
+  async function fetchCandidaturas() {
+    try {
+      const r = await fetch('/api/candidaturas');
+      const data = await r.json();
+
+      $('stat-total').textContent = data.length;
+      $('stat-hoy').textContent   = data.filter(c => isToday(c.fecha)).length;
+
+      // Últimas 5 en dashboard
+      const recientes = data.slice(-5).reverse();
+      const tbody = $('tabla-recientes');
+      if (recientes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-3); text-align:center; padding:24px;">Sin candidaturas aún</td></tr>';
+      } else {
+        tbody.innerHTML = recientes.map(c => `
+          <tr>
+            <td>${esc(c.titulo || '—')}</td>
+            <td>${esc(c.empresa || '—')}</td>
+            <td>${fmtDate(c.fecha)}</td>
+            <td><span class="badge badge-green">✓ Enviada</span></td>
+          </tr>
+        `).join('');
+      }
+    } catch (e) {}
+  }
+
+  async function fetchHistorial() {
+    try {
+      const r = await fetch('/api/candidaturas');
+      const data = await r.json();
+      const tbody = $('tabla-historial');
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-3); text-align:center; padding:32px;">Sin candidaturas registradas</td></tr>';
+      } else {
+        tbody.innerHTML = [...data].reverse().map((c, i) => `
+          <tr>
+            <td style="color:var(--text-3)">${data.length - i}</td>
+            <td>${esc(c.titulo || '—')}</td>
+            <td>${esc(c.empresa || '—')}</td>
+            <td>${fmtDate(c.fecha)}</td>
+            <td><span class="badge badge-green">✓ Enviada</span></td>
+          </tr>
+        `).join('');
+      }
+    } catch (e) {}
+  }
+
+  async function clearHistorial() {
+    if (!confirm('¿Borrar todo el historial de candidaturas? Esta acción no se puede deshacer.')) return;
+    await fetch('/api/candidaturas', { method: 'DELETE' });
+    _sesionCount = 0;
+    toast('Historial borrado', 'info');
+    fetchHistorial();
+    fetchCandidaturas();
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ── Configuración ───────────────────────────────────────────────────────────
+
+  async function loadConfig() {
+    try {
+      const r = await fetch('/api/config');
+      const c = await r.json();
+      if (c.credenciales) {
+        $('cfg-usuario').value = c.credenciales.usuario || '';
+        $('cfg-pass').value    = c.credenciales.contrasena || '';
+      }
+      $('cfg-max').value      = c.max_candidaturas_por_sesion ?? 20;
+      $('cfg-pages').value    = c.max_paginas ?? 5;
+      $('cfg-headless').checked = c.headless !== false;
+      $('cfg-persist').checked  = c.persistir_sesion !== false;
+      $('cfg-dry').checked      = c.modo_simulacion === true;
+      if (c.filtros) {
+        $('cfg-kw').value      = c.filtros.palabra_clave || '';
+        $('cfg-prov').value    = c.filtros.provincia || '';
+        $('cfg-jornada').value = c.filtros.jornada || '';
+        $('cfg-contrato').value= c.filtros.tipo_contrato || '';
+      }
+      $('cfg-profile').value  = c.perfil_cv || '';
+      $('cfg-cv').value       = c.cv_path || '';
+      $('cfg-letter').value   = c.carta_presentacion || '';
+      $('cfg-strategy').value = c.estrategia_cuestionario || 'omitir';
+      const answers = c.respuestas || {};
+      $('cfg-a1').value = answers.answer1 || '';
+      $('cfg-a2').value = answers.answer2 || '';
+      $('cfg-a3').value = answers.answer3 || '';
+      $('cfg-a4').value = answers.answer4 || '';
+    } catch (e) {
+      toast('No se pudo cargar la configuración', 'error');
+    }
+  }
+
+  async function resetConfig() {
+    const ok = confirm(
+      '¿Restaurar la configuración de fábrica?\n\n' +
+      'Se borrarán el usuario, la contraseña y todos los filtros guardados.\n' +
+      'El historial de candidaturas NO se borra.'
+    );
+    if (!ok) return;
+
+    try {
+      const r = await fetch('/api/config/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preservar_credenciales: false }),
+      });
+      const data = await r.json();
+      if (data.ok) {
+        toast('↺ Configuración restaurada de fábrica', 'success');
+        await loadConfig();
+      } else {
+        toast('Error al restaurar la configuración', 'error');
+      }
+    } catch (e) {
+      toast('Error de red', 'error');
+    }
+  }
+
+  async function saveConfig() {
+    const payload = {
+      credenciales: {
+        usuario:    $('cfg-usuario').value.trim(),
+        contrasena: $('cfg-pass').value,
+      },
+      filtros: {
+        palabra_clave:  $('cfg-kw').value.trim(),
+        provincia:      $('cfg-prov').value.trim(),
+        jornada:        $('cfg-jornada').value,
+        tipo_contrato:  $('cfg-contrato').value,
+      },
+      max_candidaturas_por_sesion: parseInt($('cfg-max').value) || 20,
+      max_paginas: parseInt($('cfg-pages').value) || 5,
+      headless: $('cfg-headless').checked,
+      persistir_sesion: $('cfg-persist').checked,
+      modo_simulacion: $('cfg-dry').checked,
+      perfil_cv: $('cfg-profile').value.trim(),
+      cv_path: $('cfg-cv').value.trim(),
+      carta_presentacion: $('cfg-letter').value,
+      estrategia_cuestionario: $('cfg-strategy').value,
+      respuestas: {
+        answer1: $('cfg-a1').value.trim(),
+        answer2: $('cfg-a2').value.trim(),
+        answer3: $('cfg-a3').value.trim(),
+        answer4: $('cfg-a4').value.trim(),
+      },
+    };
+
+    if (!payload.credenciales.usuario) {
+      toast('Aviso: sin usuario solo podrás usar una sesión ya guardada', 'info');
+    }
+
+    try {
+      const r = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await r.json();
+      if (data.ok) toast('✅ Configuración guardada', 'success');
+      else toast('Error al guardar', 'error');
+    } catch (e) {
+      toast('Error de red', 'error');
+    }
+  }
+
+  // ── Control del bot ─────────────────────────────────────────────────────────
+
+  async function startBot() {
+    _sesionCount = 0;
+    try {
+      const r = await fetch('/api/bot/start', { method: 'POST' });
+      const data = await r.json();
+      if (data.ok) {
+        toast('🚀 Bot iniciado', 'success');
+        fetchStatus();
+      } else {
+        toast(data.error || 'Error al iniciar', 'error');
+      }
+    } catch (e) {
+      toast('No se puede conectar con el servidor', 'error');
+    }
+  }
+
+  async function stopBot() {
+    try {
+      await fetch('/api/bot/stop', { method: 'POST' });
+      toast('⏹ Señal de parada enviada', 'info');
+      fetchStatus();
+    } catch (e) {
+      toast('Error al detener', 'error');
+    }
+  }
+
+  // ── Log ─────────────────────────────────────────────────────────────────────
+
+  let _logAutoScroll = true;
+
+  async function fetchLog() {
+    try {
+      const r = await fetch('/api/log');
+      const data = await r.json();
+      const el = $('log-console');
+      if (data.lineas.length === 0) return;
+
+      el.innerHTML = data.lineas.map(l => {
+        let cls = 'info';
+        if (l.includes('[ERROR]') || l.includes('Error') || l.toLowerCase().includes('error')) cls = 'error';
+        else if (l.includes('[WARNING]') || l.includes('warning')) cls = 'warn';
+        else if (l.includes('[DEBUG]')) cls = 'debug';
+        return `<div class="log-line ${cls}">${esc(l)}</div>`;
+      }).join('');
+
+      if (_logAutoScroll) el.scrollTop = el.scrollHeight;
+    } catch (e) {}
+  }
+
+  function clearLogDisplay() {
+    $('log-console').innerHTML = '<span style="color:var(--text-3);"># Vista limpiada (el fichero log persiste)</span>';
+  }
+
+  // ── Polling ─────────────────────────────────────────────────────────────────
+
+  function startPolling() {
+    setInterval(() => {
+      fetchStatus();
+      fetchCandidaturas();
+      // Si la consola está activa, actualiza el log también
+      if ($('section-log').classList.contains('active')) fetchLog();
+    }, 3000);
+  }
+
+  // ── Init ────────────────────────────────────────────────────────────────────
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fetchStatus();
+    fetchCandidaturas();
+    loadConfig();
+    startPolling();
+  });
+</script>
+
+</body>
+</html>

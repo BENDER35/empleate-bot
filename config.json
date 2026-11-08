@@ -1,0 +1,14 @@
+{
+  "credenciales": {
+    "usuario": "",
+    "contrasena": ""
+  },
+  "filtros": {
+    "palabra_clave": "",
+    "provincia": "",
+    "jornada": "",
+    "tipo_contrato": ""
+  },
+  "max_candidaturas_por_sesion": 20,
+  "headless": true
+}

@@ -1,0 +1,49 @@
+{
+  "credenciales": {
+    "usuario": "",
+    "contrasena": ""
+  },
+  "filtros": {
+    "palabra_clave": "",
+    "provincia": "",
+    "provincia_codigo": "",
+    "jornada": "",
+    "tipo_contrato": ""
+  },
+  "max_candidaturas_por_sesion": 20,
+  "max_paginas": 5,
+  "headless": true,
+  "modo_simulacion": false,
+  "persistir_sesion": true,
+  "timeout_login_s": 35,
+  "timeout_login_manual_s": 300,
+  "carta_presentacion": "",
+  "cv_path": "",
+  "perfil_cv": "",
+  "respuestas": {
+    "answer1": "",
+    "answer2": "",
+    "answer3": "",
+    "answer4": ""
+  },
+  "estrategia_cuestionario": "omitir",
+  "ritmo": {
+    "pausa_min_s": 1.5,
+    "pausa_max_s": 4.0,
+    "pausa_candidatura_min_s": 3.0,
+    "pausa_candidatura_max_s": 7.0
+  },
+  "diagnostico": {
+    "capturas": true,
+    "max_ofertas_inspeccion": 3
+  },
+  "portal": {
+    "base_url": "https://empleate.gob.es",
+    "search_path": "/empleo/#/trabajo",
+    "islogged_path": "/empleate/open/pueweb/islogged"
+  },
+  "selectores_file": "",
+  "db_path": "",
+  "session_path": "",
+  "log_level": "INFO"
+}

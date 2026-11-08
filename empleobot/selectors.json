@@ -1,0 +1,184 @@
+{
+  "login": {
+    "entry": [
+      "button.btn-enter:visible",
+      "button.btn-enter",
+      "button:has-text('ENTRAR')",
+      "a:has-text('Entrar')"
+    ],
+    "user": [
+      "#user-input",
+      "input[name='userInput']",
+      "input[placeholder='Usuario']",
+      "input[autocomplete='username']"
+    ],
+    "password": [
+      "#password-input",
+      "input[name='passwordInput']",
+      "input[type='password']"
+    ],
+    "submit": [
+      "#submit-form",
+      "button:has-text('Entrar con tu usuario')",
+      "label[for='submit-form']"
+    ],
+    "form": [
+      "#login-form",
+      "form[name='loginForm']"
+    ],
+    "error": [
+      "#login-form .error_msg",
+      "#login-form .alert-danger",
+      "#login-form .text-danger",
+      "text=/usuario o contraseña (incorrect|no válid)/i",
+      "text=/credenciales (incorrect|no válid)/i",
+      "text=/no se ha podido iniciar sesión/i"
+    ]
+  },
+  "auth": {
+    "indicators": [
+      "a:has-text('Cerrar sesión')",
+      "a:has-text('Mi área')",
+      "a:has-text('Mi perfil')",
+      "a:has-text('Mis candidaturas')",
+      "a[href*='cerrarSesion']",
+      "a[href*='logout']",
+      "a[href*='miArea']",
+      "[data-ng-click*='logout']",
+      "[data-ng-click*='doLogout']"
+    ],
+    "logout": [
+      "a:has-text('Cerrar sesión')",
+      "a[href*='logout']",
+      "[data-ng-click*='doLogout']"
+    ]
+  },
+  "search": {
+    "input": [
+      "#searchbar",
+      "input[name='search']",
+      "input[aria-label*='Buscador' i]"
+    ],
+    "submit": [
+      "button.btn-search",
+      "button:has-text('BUSCAR')"
+    ],
+    "offer_links": [
+      "a[href*='#/oferta/']"
+    ],
+    "heading": [
+      "h1",
+      "h2"
+    ],
+    "no_results": [
+      "text=/no se han encontrado ofertas/i",
+      "text=/sin resultados/i",
+      "text=/0 ofertas/i"
+    ],
+    "cookies_accept": [
+      "a.cc-cookie-accept",
+      "button:has-text('Aceptar')",
+      "text=/^Aceptar$/"
+    ]
+  },
+  "offer": {
+    "title": [
+      "#tituloOferta",
+      "h1.titulo-ofertas-v2",
+      "h1"
+    ],
+    "company": [
+      ".empresa",
+      "[class*='empresa']",
+      "[class*='company']"
+    ],
+    "inscribe": [
+      "#btn_inscribe",
+      "[data-ng-click='openModalDoInscribe()']",
+      "text=/^Inscribirse$/"
+    ],
+    "unsubscribe": [
+      "#btn_uninscribe",
+      "text=/Rechazar in?scripci[oó]n/i",
+      "text=/Ya est[aá]s inscrit/i"
+    ],
+    "modal": [
+      "#modalDoInscribe",
+      ".modal.in #coverLetter",
+      "#coverLetter"
+    ],
+    "step1": [
+      "#paso1inscripcion"
+    ],
+    "step2": [
+      "#paso2inscripcion"
+    ],
+    "profile": [
+      "#groupAccountFilter"
+    ],
+    "cover_letter": [
+      "#coverLetter",
+      "textarea[name='coverLetter']"
+    ],
+    "document": [
+      "#documentos",
+      "input[name='document'][type='file']"
+    ],
+    "answer1": [
+      "#answer1"
+    ],
+    "answer2": [
+      "#answer2"
+    ],
+    "answer3": [
+      "#answer3"
+    ],
+    "answer4": [
+      "#answer4",
+      "textarea[name='answer4']"
+    ],
+    "accept": [
+      "#paso2inscripcion button[data-ng-click='doInscribe();']",
+      "#paso2inscripcion button:has-text('Aceptar')"
+    ],
+    "accept_step1": [
+      "#paso1inscripcion button[data-ng-click='siguientePaso();']",
+      "#paso1inscripcion button:has-text('Siguiente')"
+    ],
+    "accept_step2": [
+      "#paso2inscripcion button[data-ng-click='doInscribe();']",
+      "#paso2inscripcion button:has-text('Aceptar')"
+    ],
+    "cancel": [
+      "#modalDoInscribe button[data-dismiss='modal']",
+      "#modalDoInscribe button:has-text('Cancelar')"
+    ],
+    "error": [
+      "#modalDoInscribe .alert-danger",
+      "#modalDoInscribe .error:visible",
+      "#modalDoInscribe .text-danger",
+      "text=/no se ha podido (enviar|realizar)/i",
+      "text=/ha ocurrido un error/i",
+      "text=/el campo es obligatorio/i"
+    ],
+    "not_found": [
+      "text=/Lo sentimos/i",
+      "text=/La dirección introducida no es correcta/i"
+    ],
+    "success": [
+      "#btn_uninscribe",
+      "text=/inscripci[oó]n realizada/i",
+      "text=/te has inscrito/i",
+      "text=/candidatura enviada/i"
+    ]
+  },
+  "pagination": {
+    "next": [
+      "a[aria-label='Siguiente']",
+      "button[aria-label='Siguiente']",
+      "a:has-text('Siguiente')",
+      "button:has-text('Siguiente')",
+      ".pagination-next:not([disabled])"
+    ]
+  }
+}

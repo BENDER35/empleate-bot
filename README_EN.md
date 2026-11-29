@@ -1,0 +1,63 @@
+# 🤖 EmpleoBot — Automatizador de candidaturas para Empleate (SEPE)
+
+[Español](README.md) · [English](README_EN.md) · [Bable/Asturianu](README_AST.md) · [Guía ES](GUIA_DIDACTICA.md) · [Guía EN](GUIA_DIDACTICA_EN.md) · [Guía AST](GUIA_DIDACTICA_AST.md)
+
+> Documentation available in Spanish, English and Asturian (bable).
+
+## Description
+
+Herramienta personal de automatización que se inscribe automáticamente en ofertas de empleo del portal empleate.gob.es, con panel de control web incluido.
+
+## Main files
+
+- `bot.py`
+- `configurador.py`
+- `empleobot/auth.py`
+- `empleobot/cli.py`
+- `empleobot/config.py`
+- `empleobot/diagnostics.py`
+- `empleobot/logging_setup.py`
+- `empleobot/models.py`
+- `empleobot/paths.py`
+- `empleobot/portal.py`
+- `empleobot/provinces.py`
+- `empleobot/runner.py`
+
+
+## Requirements
+
+- Git and a Bash terminal (Linux, macOS or WSL).
+- Python 3 or PowerShell depending on the script.
+- Execute permission: `chmod +x *.sh`.
+
+## Installation
+
+```bash
+git clone https://github.com/BENDER35/empleate-bo.git
+cd empleate-bo
+chmod +x *.sh scripts/*.sh 2>/dev/null || true
+```
+
+## Usage
+
+```bash
+git clone <url-del-repo> empleobot
+cd empleobot
+cd scr_empl_cand_dir
+python3 setup.py
+```
+
+Run `--help` to see the actual options.
+
+## Automatic mirror
+
+Bidirectional synchronization GitHub ↔ GitLab using GitHub Actions and GitLab CI. Tokens are stored as secrets (`GITLAB_TOKEN` on GitHub, `GH_TOKEN` on GitLab).
+
+- GitHub: `BENDER35/empleate-bo`
+- GitLab: `BENDER_5000/empleate-bo`
+
+To force a manual sync, run `scripts/mirror-to-gitlab.sh` or `scripts/mirror-to-github.sh`.
+
+## License
+
+See the `LICENSE` file in the repository.

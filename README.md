@@ -1,4 +1,9 @@
-# 🤖 EmpleoBot — Automatizador de candidaturas para Empleate (SEPE)
+# Mirror Status
+- GitHub: https://github.com/BENDER35/scr_empl_cand_dir
+- GitLab: https://gitlab.com/BENDER_5000/scr_empl_cand_dir
+
+This project is mirrored between GitHub and GitLab for backup and accessibility.
+
 
 > Herramienta personal de automatización que se inscribe automáticamente en ofertas de empleo del portal [empleate.gob.es](https://empleate.gob.es), con panel de control web incluido.
 
